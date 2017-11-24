@@ -1,4 +1,9 @@
- # Getting started
+### Summary
+* [Connecting](#connecting)
+* [Disconnecting](#disconnecting)
+* [Changing credentials](#changing-credentials)
+* [Retrieving another client](#retrieving-another-client)
+# Getting started
 Before we connect, we must include and create the `RouterOSClient` object like so:
 #### new [RouterOSClient](https://github.com/aluisiora/routeros-client/blob/master/src/RouterOSClient.ts)(options: [IRosOptions](https://github.com/aluisiora/node-routeros/blob/master/src/IRosOptions.ts))
 ```javascript
