@@ -11,7 +11,7 @@ The main goal is to try to facilitate creation of reusable code within bigger pr
     * [Menu navigation]()
     * [Printing, selecting data]()
         * [Filtering]()
-        * [Restricting retrived parameters]()
+        * [Restricting retrieved parameters]()
     * [Adding entries]()
     * [Editing entries]()
         * [Updating properties]()
