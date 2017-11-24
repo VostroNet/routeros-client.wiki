@@ -2,7 +2,7 @@
 This library is an abstraction layer on top of the [`node-routeros`](https://github.com/aluisiora/node-routeros) api, a wrapper, and it's purpose is to create an easier way to manage the operations we do with the API such as: creating entries, editing, removing, retrieving data, filtering data and etc.
 The main goal is to try to facilitate creation of reusable code within bigger projects, the DRY method so to speak.
 # Table of contents
- * #### [Connection]()
+ * #### [Connection](wiki/Connection)
     * [Connecting]()
     * [Disconnecting]()
     * [Changing credentials]()
