@@ -1,4 +1,19 @@
-With the client returned after connecting, we are able to do a handfull of operations. Let's see them now.
+### Summary
+* [Menu navigation](#menu-navigation)
+* [Printing, selecting data](#printing-selecting-data)
+    * [Filtering](#filtering)
+    * [Restricting retrieved parameters](#restricting-retrieved-parameters)
+    * [Handling menu options](#handling-menu-options)
+* [Adding entries](#adding-entries)
+* [Editing entries](#editing-entries)
+    * [Updating properties](#updating-properties)
+    * [Unsetting properties](#unsetting-properties)
+    * [Enabling and disabling entries](#enabling-and-disabling-entries)
+    * [Moving entries](#moving-entries)
+* [Removing entries](#removing-entries)
+* [Other operations executing](#other-operations-executing)
+
+With the client returned after connecting, we are able to do a handfull of operations. Let's check them out.
 # Menu Navigation
 Once we have connected to the routerboard and a [`RosApiMenu`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiMenu.ts) client was returned, we then use it to navigate through the menus so we can do our operations.
 To do that, we use the `menu()` function and giving it the menu we want to navigate to, it will return a [`RosApiOperations`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiOperations.ts) object so we are able to do some operations in that said menu.
@@ -24,7 +39,7 @@ routeros.connect().then((client) => {
 ```
 Note: the `menu()` function will always return a new [`RosApiOperations`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiOperations.ts) object, so you don't need to worry about having to change back to a previous menu, you can reuse it anywhere you want once created.
 # Printing, selecting data
-Once we navigate to the menu we want, and having the `RosApiOperations` object, we can then start doing operations with. Let's start by printing some data using the `get()` command:
+Once we navigate to the menu we want, and having the `RosApiOperations` object, we can then start doing operations with it. Let's start by printing some data using the `get()` command:
 #### get(data?: object): Promise<object[]>
 ```javascript
 routeros.connect().then((client) => {
@@ -152,7 +167,7 @@ interfaceMenu
 ```
 Note: when querying using objects, all parameters are compared with the `AND` operation.
 ### Filtering non-list menus
-In RouterOS that are menus that are not a list of entries, like "/system routerboard". In thoses cases, if you use the `get()` method, it would always return an array with length equal to 1. You can retrieve the first index directly by using the `getOne()` function:
+The RouterOS has menus that are not a list of entries, like "/system routerboard". In thoses cases, if you use the `get()` method, it would always return an array with length equal to 1. You can save time by using the `getOne()` function:
 ```javascript
 const routerboardMenu = client.menu("/system routerboard");
 routerboard.getOne().then((rbProps) => {
@@ -176,3 +191,63 @@ You can also use one of the aliases:
  * `find(data?: object)`
  * `getOne(data?: object)`
  * `getOnly(data?: object)`
+
+## Restricting retrieved parameters
+We can filter the parameters that we want to retrieve by using the `select()` function. Example:
+#### select(fields: string | string[])
+```javascript
+addressMenu.select("id", "address", "interface").get().then((addresses) => {
+
+    console.log(addresses);
+    // addresses[0] {
+    //     id: "*A1",
+    //     address: "192.168.88.1",
+    //     interface: "ether5"
+    // }
+
+}).catch((err) => {
+    // Error getting data
+});
+```
+This will omit all other properties, retrieving only the ones you asked for. Depending on the usage, opting to use `select()` can increase the performance of the query. You can also pass an array of properties:
+```javascript
+const props = ["id", "address", "interface"];
+addressMenu.select(props).get();
+```
+You can also use the aliases:
+ * `select(fields: string | string[])`
+ * `only(fields: string | string[])`
+ * `proplist(fields: string | string[])`
+## Handling menu options
+There are some menus on the routerOS that accepts some options when printing data. Imagine you want to print all the interfaces and you also want to pass the `detail` to get all properties of the menu, to do that we use the `options()` method. It follow the same principle of the `select()` function, example:
+#### options(opts: string | string[], ...args: string[])
+```javascript
+interfaceMenu.options("detail").get();
+// You can use multiple parameters
+interfaceMenu.options("detail", "stats", "oid").get();
+// Or pass them all as an array
+interfaceMenu.options(["detail", "stats", "oid"]).get();
+```
+Note: careful when using the interval or follow and etc. option this way, when you are expecting continuous flow of data, use the [stream]() instead.
+
+Keep in mind that the options is used only for parameters that don't accept values. If you do need to pass an options that needs a value, use the `query()` method instead. Example:
+#### query(key: object | string, value?: string)
+```javascript
+interfaceMenu.query("file", "afiletosavetheprint.txt").get();
+```
+This is not very beautiful, but in this specific case you can use the `exec()` method like so:
+```javascript
+interfaceMenu.exec("print", {
+    file: "afiletosavetheprint.txt"
+}).then((data) => {
+    // Command executed successfully
+    console.log(data); // any data that your command should return, if any
+}).catch((err) => {
+    // Error executing the command
+});
+```
+You can see more of the `exec()` method [here]().
+
+Other aliases for `query()`:
+ * `query(key: object | string, value?: string)`
+ * `filter(key: object | string, value?: string)`
