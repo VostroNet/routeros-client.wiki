@@ -1,5 +1,5 @@
 # RouterOS Client
-This library is an abstraction layer on top of the [`node-routeros`](https://github.com/aluisiora/node-routeros) api, a wrapper, and it's purpose is to create an easier way to manage the commands we do with the API such as: creating entries, editing, removing, retrieving data, filtering data and etc.
+This library is an abstraction layer on top of the [`node-routeros`](https://github.com/aluisiora/node-routeros) api, a wrapper, and it's purpose is to create an easier way to manage the operations we do with the API such as: creating entries, editing, removing, retrieving data, filtering data and etc.
 The main goal is to try to facilitate creation of reusable code within bigger projects, the DRY method so to speak.
 # Table of contents
  * [**Connection**](wiki/Connection)
@@ -26,9 +26,10 @@ The main goal is to try to facilitate creation of reusable code within bigger pr
     * [Pausing](wiki/Streaming-content#pausing)
     * [Resuming](wiki/Streaming-content#resuming)
     * [Stopping](wiki/Streaming-content#stopping)
-* [**Using Collections**](wiki/Using-Collections)
-    * [Retrieving with data](wiki/Using-Collections#retrieving-with-data)
-    * [Creating from existing entry](wiki/Using-Collections#creating-from-existing-entry)
+* [**Collections**](wiki/Collections)
+    * [Retrieving with data](wiki/Collections#retrieving-with-data)
+    * [Creating from existing entry](wiki/Collections#creating-from-existing-entry)
+    * [Using Collections](wiki/Collections#using-collections)
 * [**Extras**](wiki/Extras)
     * [Change errors language](wiki/Extras#change-errors-language)
     * [Use snake_case on retrieved properties](wiki/Extras#use-snake_case-on-retrieved-properties)
