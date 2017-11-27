@@ -354,7 +354,7 @@ filterMenu.unset([
     console.log(err);
 });
 ```
-Note: you can give either an array of properties to unset a just a string with one property. When giving an array of properties, the API will unset them randomly in parallel. If trying to unset the second property, for example, and that property doesn't exist, the API will throw an error but won't stop unsetting the other properties. Keep that in mind if you want to unset the property only if another property needs to be unset first.
+Note: you can give either an array of properties to unset or just a string with one property. When giving an array of properties, the API will unset them randomly in parallel. If trying to unset the second property, for example, and that property doesn't exist, the API will throw an error but won't stop unsetting the other properties. Keep that in mind if you want to unset the property only if another property needs to be unset first.
 
 Note 2: unsetting properties that are already unset shouldn't throw any errors. But unsetting properties that can't be unset (just updated to empty string) will throw an error.
 ## Enabling and disabling entries
@@ -404,7 +404,7 @@ filterMenu.enable(firstItem.id).then(() => {
 });
 ```
 ## Moving entries
-Like enabling and disabling, moving is, ofcourse, just for list menus. To move an item we have to keep in mind that:
+Like enabling and disabling, moving is just for list menus. To move an item we have to keep in mind that:
  * The item moved will always be above the destination.
  * Some items have the `nextid` property, which informs the id of the item below it, that can be used if you want to move an item below the destination. Note that not all list menus have that property.
  * You can move by either the item `id` or the number that you see when using winbox.
