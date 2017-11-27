@@ -40,7 +40,7 @@ routeros.connect().then((client) => {
 Note: the `menu()` function will always return a new [`RosApiOperations`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiOperations.ts) object, so you don't need to worry about having to change back to a previous menu, you can reuse it anywhere you want once created.
 # Printing, selecting data
 Once we navigate to the menu we want, and having the `RosApiOperations` object, we can then start doing operations with it. Let's start by printing some data using the `get()` command:
-#### get(data?: object): Promise<object[]>
+#### get(data?: object): Promise&lt;object[]&gt;
 ```javascript
 routeros.connect().then((client) => {
     // Connected successfully
@@ -204,7 +204,7 @@ addressMenu.whereRaw([
 For more on the raw syntax, you can find it [here](https://github.com/aluisiora/node-routeros/wiki/Printing,-adding,-editing-and-removing-items-and-data#filtering-and-quering).
 ## Restricting retrieved parameters
 We can filter the parameters that we want to retrieve by using the `select()` function. Example:
-#### select(fields: string | string[])
+#### select(fields: string | string[]): RosApiOperations
 ```javascript
 addressMenu.select("id", "address", "interface").get().then((addresses) => {
 
@@ -230,7 +230,7 @@ You can also use the aliases:
  * `proplist(fields: string | string[])`
 ## Handling menu options
 There are some menus on the routerOS that accepts some options when printing data. Imagine you want to print all the interfaces and you also want to pass the `detail` to get all properties of the menu, to do that we use the `options()` method. It follow the same principle of the `select()` function, example:
-#### options(opts: string | string[], ...args: string[])
+#### options(opts: string | string[], ...args: string[]): RosApiOperations
 ```javascript
 interfaceMenu.options("detail").get();
 // You can use multiple parameters
@@ -241,7 +241,7 @@ interfaceMenu.options(["detail", "stats", "oid"]).get();
 Note: careful when using the interval or follow and etc. option this way, when you are expecting continuous flow of data, use the [stream]() instead.
 
 Keep in mind that the options is used only for parameters that don't accept values. If you do need to pass an options that needs a value, use the `query()` method instead. Example:
-#### query(key: object | string, value?: string)
+#### query(key: object | string, value?: string): RosApiOperations
 ```javascript
 interfaceMenu.query("file", "afiletosavetheprint.txt").get();
 ```
@@ -264,7 +264,7 @@ Other aliases for `query()`:
 
 # Adding entries
 Once inside a menu, we can add new items by using the `add()` function, giving an object of parameters to add:
-#### add(data: object): Promise<object>
+#### add(data: object): Promise&lt;object&gt;
 ```javascript
 var vlanMenu = client.menu("/interface vlan");
 vlanMenu.add({
@@ -297,7 +297,7 @@ In list menus, we need to inform the `id` of the item we want to update. In non-
 Some menus or items have parameters that can't be updated to an empty value, to do that we need to `unset` the property, which is covered below.
 ## Updating properties
 To update properties, you guessed it, we use the `update()` method:
-#### update(data: object, ids?: string | string[]): Promise<any[]>
+#### update(data: object, ids?: string | string[]): Promise&lt;any[]&gt;
 ```javascript
 addressMenu.update({
     address: "192.168.50.1/24",
@@ -340,7 +340,7 @@ Other aliases:
 
 ## Unsetting properties
 Like state before, some properties can't be set to an empty values, that's a routerOS behavior. To deal with that, we need to unset the property by using the `unset()` method:
-#### unset(properties: string | string[], ids?: string | string[])
+#### unset(properties: string | string[], ids?: string | string[]): Promise&lt;any[]&gt;
 ```javascript
 var filterMenu = client.menu("/ip firewall filter");
 filterMenu.unset([
@@ -359,8 +359,8 @@ Note: you can give either an array of properties to unset a just a string with o
 Note 2: unsetting properties that are already unset shouldn't throw any errors. But unsetting properties that can't be unset (just updated to empty string) will throw an error.
 ## Enabling and disabling entries
 Enabling and disabling only works with list menus, which is, that contains a list of entries (or items). To enable or disable an entry, you can do it in more than one way:
-#### enable(ids?: string | string[]): Promise<any[]>
-#### disable(ids?: string | string[]): Promise<any[]>
+#### enable(ids?: string | string[]): Promise&lt;any[]&gt;
+#### disable(ids?: string | string[]): Promise&lt;any[]&gt;
 ```javascript
 var filterMenu = client.menu("/ip firewall filter");
 filterMenu.get().then((list) => {
@@ -411,7 +411,7 @@ Like enabling and disabling, moving is, ofcourse, just for list menus. To move a
  * To move to the bottom as the last item, just omit the destination.
  * You can move one or multiples items above a single destination.
 Let's see an example:
-#### move(from: string | string[], to?: string | number): Promise<any[]>
+#### move(from: string | string[], to?: string | number): Promise&lt;any[]&gt;
 ```javascript
 filterMenu.move(thirdItem.id, firstItem.id).then((response) => {
     // Third item moved above first item!
