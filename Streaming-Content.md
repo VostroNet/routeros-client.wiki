@@ -12,6 +12,7 @@ Before we start streaming data, it is important to know that:
  * This functionality is meant for commands like `/ip address listen` or menus like `/tool torch` or when you inform an interval for printing like `/interface print stats-detail interval=2`, in which we are expecting continous flow of data.
  * If you are done with the stream, remember to `stop()` it, not just `pause()` it. The `EventEmitter` will be waiting for data if not stopped.
  * After a stream is stopped, you can't resume it. In that case, just recreate the stream.
+
 So, how do we start a stream? As simple as this:
 #### stream(action: any, callback?: (error: Error, data: object[], stream: Stream) => void): [Stream](https://github.com/aluisiora/node-routeros/blob/master/src/Stream.ts)
 ```javascript
@@ -126,4 +127,4 @@ var torch = torchMenu.stream({
 });
 ```
 
-Next: [Using Collections](Using-Collections)
+Next: [Collections](Collections)
