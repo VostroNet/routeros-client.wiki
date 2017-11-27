@@ -112,4 +112,4 @@ routeros.connect().then((client) => {
     console.log(err);
 });
 ```
-Next: [Client Operations]()
+Next: [Client Commands](Client-Commands)
