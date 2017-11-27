@@ -192,6 +192,16 @@ You can also use one of the aliases:
  * `getOne(data?: object)`
  * `getOnly(data?: object)`
 
+### Filtering using raw API string arrays
+You can pass your own filter using the API syntax if you want using the `whereRaw()` method. Example:
+```javascript
+addressMenu.whereRaw([
+    "?interface=ether1",
+    "?type=ether",
+    "?#|"
+]).get();
+```	
+For more on the raw syntax, you can find it [here](https://github.com/aluisiora/node-routeros/wiki/Printing,-adding,-editing-and-removing-items-and-data#filtering-and-quering).
 ## Restricting retrieved parameters
 We can filter the parameters that we want to retrieve by using the `select()` function. Example:
 #### select(fields: string | string[])
@@ -251,3 +261,175 @@ You can see more of the `exec()` method [here]().
 Other aliases for `query()`:
  * `query(key: object | string, value?: string)`
  * `filter(key: object | string, value?: string)`
+
+# Adding entries
+Once inside a menu, we can add new items by using the `add()` function, giving an object of parameters to add:
+#### add(data: object): Promise<object>
+```javascript
+var vlanMenu = client.menu("/interface vlan");
+vlanMenu.add({
+    name: "vlan40",
+    mtu: 1500,
+    interface: "ether1",
+    vlanId: 40
+}).then((response) => {
+    console.log(response); // { ret: "*EA" }
+}).catch((err) => {
+    // Error adding
+    console.log(err); 
+});
+```
+Other aliases:
+ * `add(data: object)`
+ * `create(data: object)`
+
+Note: remember that all dashed properties of the routerOS, like the `vlanId` used here, can be represented in 3 ways: `vlanId` which is the one we used, `vlan_id` if you prefer snake_case or `vlan-id` which is routerOS's default.
+
+Note 2: when adding an entry, it will always return the ID (or `ret`) of the just added item, if no error was given.
+
+# Editing entries
+When editing, we have to consider two types of menus:
+1. List menus
+2. Non list menus
+
+In list menus, we need to inform the `id` of the item we want to update. In non-list menus we just give the parameters that needs to be updated.
+
+Some menus or items have parameters that can't be updated to an empty value, to do that we need to `unset` the property, which is covered below.
+## Updating properties
+To update properties, you guessed it, we use the `update()` method:
+#### update(data: object, ids?: string | string[]): Promise<any[]>
+```javascript
+addressMenu.update({
+    address: "192.168.50.1/24",
+    comment: "WIFI network on VLAN 5"
+}, item.id).then((response) => {
+    // Updated!
+}).catch((err) => {
+    // Error updating
+    console.log(err);
+});
+```
+Note that we passed the item id in the second parameter, we can omit it and use the `where()` method to define the id if you want:
+```javascript
+addressMenu.where("id", item.id).update({
+    address: "192.168.50.1/24",
+    comment: "WIFI network on VLAN 5"
+}).then((response) => {
+    // Updated!
+}).catch((err) => {
+    // Error updating
+    console.log(err);
+});
+```
+If it is a non-list menu:
+```javascript
+var snmpMenu = client.menu("/ip snmp");
+snmpMenu.update({
+    enabled: true
+}).then((response) => {
+    // Updated!
+}).catch((err) => {
+    // Error updating
+    console.log(err);
+});
+```
+Other aliases:
+ * `update(data: object, ids?: string | string[])`
+ * `set(data: object, ids?: string | string[])`
+ * `edit(data: object, ids?: string | string[])`
+
+## Unsetting properties
+Like state before, some properties can't be set to an empty values, that's a routerOS behavior. To deal with that, we need to unset the property by using the `unset()` method:
+#### unset(properties: string | string[], ids?: string | string[])
+```javascript
+var filterMenu = client.menu("/ip firewall filter");
+filterMenu.unset([
+    "srcAddress",
+    "inInterface",
+    "outInterface"
+], item.id).then((response) => {
+    // All properties was unset!
+}).catch((err) => {
+    // Error unsetting
+    console.log(err);
+});
+```
+Note: you can give either an array of properties to unset a just a string with one property. When giving an array of properties, the API will unset them randomly in parallel. If trying to unset the second property, for example, and that property doesn't exist, the API will throw an error but won't stop unsetting the other properties. Keep that in mind if you want to unset the property only if another property needs to be unset first.
+
+Note 2: unsetting properties that are already unset shouldn't throw any errors. But unsetting properties that can't be unset (just updated to empty string) will throw an error.
+## Enabling and disabling entries
+Enabling and disabling only works with list menus, which is, that contains a list of entries (or items). To enable or disable an entry, you can do it in more than one way:
+#### enable(ids?: string | string[]): Promise<any[]>
+#### disable(ids?: string | string[]): Promise<any[]>
+```javascript
+var filterMenu = client.menu("/ip firewall filter");
+filterMenu.get().then((list) => {
+    var firstItem = list[0];
+
+    // DISABLING
+    filterMenu.disable(firstItem.id);
+    filterMenu.where("id", firstItem.id).disable();
+    filterMenu.where("id", firstItem.id).update({
+        disabled: true
+    });
+
+    // ENABLING
+    filterMenu.enable(firstItem.id);
+    filterMenu.where("id", firstItem.id).enable();
+    filterMenu.where("id", firstItem.id).update({
+        disabled: false
+    });
+
+}).catch((err) => {
+    // Error getting the list of firewall filter entries
+    console.log(err);
+})
+```
+Keep in mind that, whichever method you choose, it will always return a `Promise`:
+```javascript
+filterMenu.disable(firstItem.id).then(() => {
+    // Disabled!
+}).catch((err) => {
+    // Error disabling
+    console.log(err);
+});
+
+// ----------------------- //
+
+filterMenu.enable(firstItem.id).then(() => {
+    // Enabled!
+}).catch((err) => {
+    // Error enabling
+    console.log(err);
+});
+```
+## Moving entries
+Like enabling and disabling, moving is, ofcourse, just for list menus. To move an item we have to keep in mind that:
+ * The item moved will always be above the destination.
+ * Some items have the `nextid` property, which informs the id of the item below it, that can be used if you want to move an item below the destination. Note that not all list menus have that property.
+ * You can move by either the item `id` or the number that you see when using winbox.
+ * To move to the bottom as the last item, just omit the destination.
+ * You can move one or multiples items above a single destination.
+Let's see an example:
+#### move(from: string | string[], to?: string | number): Promise<any[]>
+```javascript
+filterMenu.move(thirdItem.id, firstItem.id).then((response) => {
+    // Third item moved above first item!
+}).catch((err) => {
+    // Error moving
+    console.log(err);
+});
+
+// Moving multiple
+filterMenu.move([
+    thirdItem.id,   // *A1
+    fourthItem.id,  // *A2
+    fifthItem.id,   // *A3
+    sixthItem.id    // *A4
+], firstItem.id /* *A0 */).then((response) => {
+    // All items moved above first item! At once!
+}).catch((err) => {
+    // Error moving
+    console.log(err);
+});
+```
