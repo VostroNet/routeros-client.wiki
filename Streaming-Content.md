@@ -4,7 +4,7 @@
 * [Resuming](#resuming)
 * [Stopping](#stopping)
 
-Despite using the Stream name for this functionality, it is not the same as the [`Stream`](https://nodejs.org/api/stream.html) class of the core nodejs. This functionality adopt the concept of a readable Stream, where continuous flow of data is received and piped to a callback we provide. Since there is only one event, which is `data`, we don't need to use the [`EventEmitter`](https://nodejs.org/api/events.html), this client will wrap that for you, needing only an [`Error-first`](http://fredkschott.com/post/2014/03/understanding-error-first-callbacks-in-node-js/) callback to get the data streamed.
+Despite using the Stream name for this functionality, it is not the same as the [`Stream`](https://nodejs.org/api/stream.html) class of the core nodejs. This functionality adopt the concept of a duplex Stream, where continuous flow of data is received and piped to a callback we provide. Since there is only one event, which is `data`, we don't need to use the [`EventEmitter`](https://nodejs.org/api/events.html), this client will wrap that for you, needing only an [`Error-first`](http://fredkschott.com/post/2014/03/understanding-error-first-callbacks-in-node-js/) callback to get the data streamed.
 
 # Starting
 Before we start streaming data, it is important to know that:
