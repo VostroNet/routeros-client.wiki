@@ -11,14 +11,14 @@
     * [Enabling and disabling entries](#enabling-and-disabling-entries)
     * [Moving entries](#moving-entries)
 * [Removing entries](#removing-entries)
-* [Other operations executing](#other-operations-executing)
+* [Other commands](#other-commands)
 
-With the client returned after connecting, we are able to do a handfull of operations. Let's check them out.
+With the client returned after connecting, we are able to do a handfull of commands. Let's check them out.
 # Menu Navigation
-Once we have connected to the routerboard and a [`RosApiMenu`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiMenu.ts) client was returned, we then use it to navigate through the menus so we can do our operations.
-To do that, we use the `menu()` function and giving it the menu we want to navigate to, it will return a [`RosApiOperations`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiOperations.ts) object so we are able to do some operations in that said menu.
+Once we have connected to the routerboard and a [`RosApiMenu`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiMenu.ts) client was returned, we then use it to navigate through the menus so we can do our commands.
+To do that, we use the `menu()` function and giving it the menu we want to navigate to, it will return a [`RosApiCommands`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiCommands.ts) object so we are able to do some commands in that said menu.
 Let's see an example:
-#### menu(path: string): [RosApiOperations](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiOperations.ts)
+#### menu(path: string): [RosApiCommands](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiCommands.ts)
 ```javascript
 routeros.connect().then((client) => {
     // Connected successfully
@@ -37,9 +37,9 @@ routeros.connect().then((client) => {
     console.log(err);
 });
 ```
-Note: the `menu()` function will always return a new [`RosApiOperations`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiOperations.ts) object, so you don't need to worry about having to change back to a previous menu, you can reuse it anywhere you want once created.
+Note: the `menu()` function will always return a new [`RosApiCommands`](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiCommands.ts) object, so you don't need to worry about having to change back to a previous menu, you can reuse it anywhere you want once created.
 # Printing, selecting data
-Once we navigate to the menu we want, and having the `RosApiOperations` object, we can then start doing operations with it. Let's start by printing some data using the `get()` command:
+Once we navigate to the menu we want, and having the `RosApiCommands` object, we can then start doing commands with it. Let's start by printing some data using the `get()` command:
 #### get(data?: object): Promise&lt;object[]&gt;
 ```javascript
 routeros.connect().then((client) => {
@@ -193,7 +193,7 @@ You can also use one of the aliases:
  * `getOnly(data?: object)`
 
 ### Filtering using raw API string arrays
-You can pass your own filter using the API syntax if you want using the `whereRaw()` method. Example:
+You can pass your own filter using the API syntax using the `whereRaw()` method. Example:
 ```javascript
 addressMenu.whereRaw([
     "?interface=ether1",
@@ -204,7 +204,7 @@ addressMenu.whereRaw([
 For more on the raw syntax, you can find it [here](https://github.com/aluisiora/node-routeros/wiki/Printing,-adding,-editing-and-removing-items-and-data#filtering-and-quering).
 ## Restricting retrieved parameters
 We can filter the parameters that we want to retrieve by using the `select()` function. Example:
-#### select(fields: string | string[]): RosApiOperations
+#### select(fields: string | string[]): RosApiCommands
 ```javascript
 addressMenu.select("id", "address", "interface").get().then((addresses) => {
 
@@ -229,8 +229,8 @@ You can also use the aliases:
  * `only(fields: string | string[])`
  * `proplist(fields: string | string[])`
 ## Handling menu options
-There are some menus on the routerOS that accepts some options when printing data. Imagine you want to print all the interfaces and you also want to pass the `detail` to get all properties of the menu, to do that we use the `options()` method. It follow the same principle of the `select()` function, example:
-#### options(opts: string | string[], ...args: string[]): RosApiOperations
+There are some menus on the routerOS that accepts some options when printing data. Imagine you want to print all the interfaces and you also want to pass the `detail` to get all properties of the menu, to do that we use the `options()` method. It follows the same principle of the `select()` function, example:
+#### options(opts: string | string[], ...args: string[]): RosApiCommands
 ```javascript
 interfaceMenu.options("detail").get();
 // You can use multiple parameters
@@ -241,7 +241,7 @@ interfaceMenu.options(["detail", "stats", "oid"]).get();
 Note: careful when using the interval or follow and etc. option this way, when you are expecting continuous flow of data, use the [stream]() instead.
 
 Keep in mind that the options is used only for parameters that don't accept values. If you do need to pass an options that needs a value, use the `query()` method instead. Example:
-#### query(key: object | string, value?: string): RosApiOperations
+#### query(key: object | string, value?: string): RosApiCommands
 ```javascript
 interfaceMenu.query("file", "afiletosavetheprint.txt").get();
 ```
@@ -433,3 +433,73 @@ filterMenu.move([
     console.log(err);
 });
 ```
+# Removing entries
+Once again, removing only works in list menus. You can remove an entry using the `remove()` method:
+#### remove(ids?: string | string[]): Promise<any[]>
+```javascript
+filterMenu.remove(firstItem.id);
+// OR
+filterMenu.where("id", firstItem.id).remove();
+```
+You can remove multiple items at once:
+```javascript
+var filterMenu = client.menu("/ip firewall filter");
+filterMenu.get().then((filterList) => {
+
+    var ids = filterList.map((entry) => {
+        return entry.id;
+    });
+
+    filterMenu.remove(ids).then((response) => {
+        // Items removed!
+    }).catch((err) => {
+        // Error removing
+        console.log(err);
+    });
+
+}).catch((err) => {
+    // Error getting the list of firewall filter entries
+    console.log(err);
+})
+```
+Other aliases:
+ * `remove(ids?: string | string[])`
+ * `delete(ids?: string | string[])`
+## Removing all entries of the menu
+**CAREFUL**. You can use the `purge()` method:
+```javascript
+filterMenu.purge().then((response) => {
+    // Menu cleaned!
+}).catch((err) => {
+    // Error purging entries
+    console.log(err);
+})
+```
+# Other commands
+In routerOS we have commands other than `add`, `set`, `remove`, `enable` and etc. To use those commands we can invoke the `exec()` function. Let's say we want to generate and export of our routerboard and generate a backup:
+#### exec(command: string, data?: object): Promise<any[]>
+```javascript
+var rootMenu = client.menu("/");
+
+var now = new Date();
+var year = now.getYear();
+var month = now.getMonth() + 1;
+
+rootMenu.exec("export", {
+    file: `export-${ year }-${ month }.rsc`
+}).then((response) => {
+    // Export done, let's backup
+    return client.menu("/system backup").exec("save", {
+        name: `backup-${ year }-${ month }`,
+        dontEncrypt: true
+    });
+}).then((response) => {
+    // Backup done!
+    console.log(response);
+}).catch((err) => {
+    // Error exporting or backing up
+    console.log(err);
+});
+```
+
+Next: [Streaming content](Streaming-content);
