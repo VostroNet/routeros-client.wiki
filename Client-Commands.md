@@ -84,7 +84,7 @@ Note that the `actualInterface` was formatted from routeros's `actual-interface`
  * Values that are all numbers are parsed to float, allowing you to do calculations directly, otherwise it would be considered a string and concatenated in case you would make a sum.
  * `true` or `false` strings are parsed to boolean.
 
-Note: if your workflow uses snake_case instead of camelCase, [use this tip]().
+Note: if your workflow uses snake_case instead of camelCase, [use this tip](Extras#use-snake_case-on-retrieved-properties).
 ## Filtering
 We can query when printing data using the `where()` function. Example:
 ```javascript
@@ -238,7 +238,7 @@ interfaceMenu.options("detail", "stats", "oid").get();
 // Or pass them all as an array
 interfaceMenu.options(["detail", "stats", "oid"]).get();
 ```
-Note: careful when using the interval or follow and etc. option this way, when you are expecting continuous flow of data, use the [stream]() instead.
+Note: careful when using the interval or follow and etc. option this way, when you are expecting continuous flow of data, use the [stream](Stream-Content) instead.
 
 Keep in mind that the options is used only for parameters that don't accept values. If you do need to pass an options that needs a value, use the `query()` method instead. Example:
 #### query(key: object | string, value?: string): RosApiCommands
@@ -256,7 +256,7 @@ interfaceMenu.exec("print", {
     // Error executing the command
 });
 ```
-You can see more of the `exec()` method [here]().
+You can see more of the `exec()` method [here](#other-commands).
 
 Other aliases for `query()`:
  * `query(key: object | string, value?: string)`
