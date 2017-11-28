@@ -4,7 +4,7 @@
 * [Using the Model](#using-the-model)
 
 **So, what does this Model do?**
-If you ever used the [Laravel](https://laravel.com/docs/5.5/eloquent)'s Eloquent you might know what this is about. The Model is a kind of [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping) that wraps the item so we can fire commands on it without having to pass a complete query, keep reading for a better understanding.
+If you ever used the [Laravel's Eloquent](https://laravel.com/docs/5.5/eloquent) you might know what this is about. The Model is a kind of [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping) that wraps the item so we can fire commands on it without having to pass a complete query, keep reading for a better understanding.
 # Retrieving with data
 When we are retrieving data from a menu, we can explicitly retrieve it already wrapped with the Model, so it returns a read to use model scheme. Example:
 ```javascript
