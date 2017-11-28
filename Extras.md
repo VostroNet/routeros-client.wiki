@@ -48,4 +48,4 @@ As stated before, this library is intended to use on the server-side with NodeJS
 
 Any issues you encounter that is related to the connection, please head to my [`node-routeros`](https://github.com/aluisiora/node-routeros) page and open an issue there, it'll be easier to track and fix.
 
-Feel free to do any push requests for fixes, tests or new features, I'll be happy to improve this lib with your help =].
+Feel free to do any pull requests for fixes, tests or new features, I'll be happy to improve this lib with your help =].
