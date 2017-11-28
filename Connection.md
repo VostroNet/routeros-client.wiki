@@ -91,7 +91,32 @@ routeros.connect().then((client) => {
 ```
 After disconnecting, you can reconnect using the `connect()` function without needing to recreate the object. Or you can recreate the object if you want, it's up to you.
 # Changing credentials
-**implementing**, will update here when available.
+If you need to change any options of the connection, you can do it by using the `setOptions()` method:
+#### setOptions(options: [IRosOptions](https://github.com/aluisiora/node-routeros/blob/master/src/IRosOptions.ts)): RouterOSClient
+```javascript
+routeros.connect().then((client1) => {
+    // Connected successfully
+    routeros.setOptions({
+        user: "user1",
+        password: ""
+    }).close().then(() => {
+        return routeros.connect();
+    }).then((client2) => {
+        // Reconnected with new options
+        return routeros.close();
+    }).then(() => {
+        // Closed second connection
+    }).catch((err) => {
+        // Error closing connection
+        console.log(err);
+    });
+
+}).catch((err) => {
+    // Error when trying to connect
+    console.log(err);
+});
+```
+Note: if you do end up changing the options, you must reconnect in order to apply the changes.
 # Retrieving another client
 In case you need to get another client beside the one that is returned from the promise when connecting, you can get a new one by using the `api()` function from the `RouterOSClient` object you created:
 #### api(): [RosApiMenu](https://github.com/aluisiora/routeros-client/blob/master/src/RosApiMenu.ts)
