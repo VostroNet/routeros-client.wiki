@@ -127,4 +127,4 @@ var torch = torchMenu.stream({
 });
 ```
 
-Next: [Collections](Collections)
+Next: [Entry Model](Entry-Model)
