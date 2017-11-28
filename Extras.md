@@ -1,7 +1,7 @@
 ### Summary
- * [Change errors language](wiki/Extras#change-errors-language)
- * [Use snake_case on retrieved properties](wiki/Extras#use-snake_case-on-retrieved-properties)
- * [Considerations](wiki/Extras#considerations)
+ * [Change errors language](#change-errors-language)
+ * [Use snake_case on retrieved properties](#use-snake_case-on-retrieved-properties)
+ * [Considerations](#considerations)
 
 # Change errors language
 Currently, when the `node-routeros` throws errors, it throws in english. We can change the language using the `node-routeros`'s property `locale` when creating a new object:
