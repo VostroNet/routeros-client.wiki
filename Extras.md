@@ -42,3 +42,10 @@ client.menu("/ip proxy access").select([
 }).get();
 ```
 # Considerations
+This library doesn't directly deal with communications with the routerOS, all of that is `node-routeros`'s job. This library is only a big wrapper for common commands of the routerOS through the api.
+
+As stated before, this library is intended to use on the server-side with NodeJS, it won't work on the client-side since it can't handle network sockets like NodeJS do. If you need interaction with the front-end, you can either use [ExpressJS](https://expressjs.com/) or [socket.io](https://socket.io/) for a layer of communication.
+
+Any issues you encounter that is related to the connection, please head to my [`node-routeros`](https://github.com/aluisiora/node-routeros) page and open an issue there, it'll be easier to track and fix.
+
+Feel free to do any push requests for fixes, tests or new features, I'll be happy to improve this lib with your help =].
