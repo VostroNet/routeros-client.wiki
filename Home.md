@@ -7,6 +7,7 @@ The main goal is to try to facilitate creation of reusable code within bigger pr
     * [Disconnecting](wiki/Connection#disconnecting)
     * [Changing credentials](wiki/Connection#changing-credentials)
     * [Retrieving another client](wiki/Connection#retrieving-another-client)
+    * [Error event after connected](wiki/Connection#error-event-after-connected)
  * [**Client Commands**](wiki/Client-Commands)
     * [Menu navigation](wiki/Client-Commands#menu-navigation)
     * [Printing, selecting data](wiki/Client-Commands#printing-selecting-data)
