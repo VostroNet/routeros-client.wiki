@@ -3,6 +3,7 @@
 * [Disconnecting](#disconnecting)
 * [Changing credentials](#changing-credentials)
 * [Retrieving another client](#retrieving-another-client)
+* [Error event after connected](#error-event-after-connected)
 # Getting started
 Before we connect, we must include and create the `RouterOSClient` object like so:
 #### new [RouterOSClient](https://github.com/aluisiora/routeros-client/blob/master/src/RouterOSClient.ts)(options: [IRosOptions](https://github.com/aluisiora/node-routeros/blob/master/src/IRosOptions.ts))
@@ -135,6 +136,13 @@ routeros.connect().then((client) => {
 }).catch((err) => {
     // Error when trying to connect
     console.log(err);
+});
+```
+# Error event after connected
+To get any error after you are already connected, you need to listen to the `error` event:
+```javascript
+routeros.on('error', (err) => {
+    console.log(err); // Some error that ocurred when already connected
 });
 ```
 Next: [Client Commands](Client-Commands)
