@@ -29,6 +29,30 @@ var torch = torchMenu.stream({
     console.log(data); // { tx: 37894, rx: 35481, txPackets: 9, rxPackets: 9 }
 });
 ```
+An example when streaming print intervals:
+```javascript
+var routerboardMenu = client.menu("/system routerboard");
+var routerboard = routerboardMenu
+    .query({ interval: 2 })
+    .stream("print", (err, data) => {
+        if (err) {
+            // Error trying to stream
+            console.log(err);
+            return;
+        }
+    });
+```
+An example when streaming using "listen":
+```javascript
+var addressMenu = client.menu("/ip address");
+var address = addressMenu.stream("listen", (err, data) => {
+    if (err) {
+        // Error trying to stream
+        console.log(err);
+        return;
+    }
+});
+```
 The callback we provided will run everytime data is received.
 # Pausing
 After we start our stream, the `stream()` function will return a [`Stream`](https://github.com/aluisiora/node-routeros/blob/master/src/Stream.ts) object, this object will allow us to pause, resume and stop our stream. Another way to get the running stream is to use the third parameter of the callback, example:
