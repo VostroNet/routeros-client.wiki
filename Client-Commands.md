@@ -242,6 +242,7 @@ Note: careful when using the interval or follow and etc. option this way, when y
 
 Keep in mind that the options is used only for parameters that don't accept values. If you do need to pass an options that needs a value, use the `query()` method instead. Example:
 #### query(key: object | string, value?: string): RosApiCommands
+When using `query()` or `filter()`, the api will not add the question mark when writing over the socket, even when printing.
 ```javascript
 interfaceMenu.query("file", "afiletosavetheprint.txt").get();
 ```
