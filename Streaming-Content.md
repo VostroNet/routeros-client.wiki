@@ -54,6 +54,8 @@ var address = addressMenu.stream("listen", (err, data) => {
 });
 ```
 The callback we provided will run everytime data is received.
+
+The API will send complete chunks of related ".section" packets, it means that might be a little delay when the API receives the data and passes to your callback (~300ms). This only applys to streams that has the `.section` parameters, which is the case of `/tool/torch`.
 # Pausing
 After we start our stream, the `stream()` function will return a [`Stream`](https://github.com/aluisiora/node-routeros/blob/master/src/Stream.ts) object, this object will allow us to pause, resume and stop our stream. Another way to get the running stream is to use the third parameter of the callback, example:
 #### pause(): Promise<void>
