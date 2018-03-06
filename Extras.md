@@ -1,21 +1,6 @@
 ### Summary
- * [Change errors language](#change-errors-language)
  * [Use snake_case on retrieved properties](#use-snake_case-on-retrieved-properties)
  * [Considerations](#considerations)
-
-# Change errors language
-Currently, when the `node-routeros` throws errors, it throws in english. We can change the language using the `node-routeros`'s property `locale` when creating a new object:
-```javascript
-const RouterOSClient = require('routeros-client').RouterOSClient;
-
-const routeros = new RouterOSClient({
-    host: "someplace.com",
-    user: "admin",
-    password: "somepassword",
-    locale: "br"
-});
-```
-You can find the currently available languages [here](https://github.com/aluisiora/node-routeros/tree/master/locales). You can contribute sending a translation to your language if you don't find it there =].
 # Use snake_case on retrieved properties
 In case you are using the snake_case pattern for your development workflow, you can change the way `routeros-client` parses the routerOS dashed properties by invoking the `useSnakeCase()` method of the client object:
 #### useSnakeCase(): void
