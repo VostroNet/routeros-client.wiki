@@ -32,6 +32,5 @@ The main goal is to try to facilitate creation of reusable code within bigger pr
     * [Creating from existing entry](wiki/Entry-Model#creating-from-existing-entry)
     * [Using the Model](wiki/Entry-Model#using-the-model)
 * [**Extras**](wiki/Extras)
-    * [Change errors language](wiki/Extras#change-errors-language)
     * [Use snake_case on retrieved properties](wiki/Extras#use-snake_case-on-retrieved-properties)
     * [Considerations](wiki/Extras#considerations)
