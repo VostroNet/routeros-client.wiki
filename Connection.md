@@ -40,11 +40,7 @@ interface IRosOptions {
     tls?: TlsOptions; 
     
     // Keep the connection open after connected
-    keepalive?: boolean; 
-    
-    // The language used for throwing errors, you can find supported languages 
-    // here: https://github.com/aluisiora/node-routeros/tree/master/locales
-    locale?: string; 
+    keepalive?: boolean;
 }
 ```
 # Connecting
