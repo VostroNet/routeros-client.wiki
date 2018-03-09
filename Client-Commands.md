@@ -274,7 +274,16 @@ vlanMenu.add({
     interface: "ether1",
     vlanId: 40
 }).then((response) => {
-    console.log(response); // { ret: "*EA" }
+    console.log(response); 
+    /* { 
+        '$$path': "/interface/vlan",
+        id: "*EA",
+        name: "vlan40",
+        mtu: 1500,
+        interface: "ether1",
+        vlanId: 40,
+        ...
+    } */
 }).catch((err) => {
     // Error adding
     console.log(err); 
@@ -286,7 +295,8 @@ Other aliases:
 
 Note: remember that all dashed properties of the routerOS, like the `vlanId` used here, can be represented in 3 ways: `vlanId` which is the one we used, `vlan_id` if you prefer snake_case or `vlan-id` which is routerOS's default.
 
-Note 2: when adding an entry, it will always return the ID (or `ret`) of the just added item, if no error was given.
+~~Note 2: when adding an entry, it will always return the ID (or `ret`) of the just added item, if no error was given.~~
+Changed in v0.10.0. When adding an entry, the item added will be returned with it's internal id.
 
 # Editing entries
 When editing, we have to consider two types of menus:
@@ -305,6 +315,7 @@ addressMenu.update({
     comment: "WIFI network on VLAN 5"
 }, item.id).then((response) => {
     // Updated!
+    // The response will be the updated item
 }).catch((err) => {
     // Error updating
     console.log(err);
@@ -317,6 +328,20 @@ addressMenu.where("id", item.id).update({
     comment: "WIFI network on VLAN 5"
 }).then((response) => {
     // Updated!
+    // The response will be the updated item
+}).catch((err) => {
+    // Error updating
+    console.log(err);
+});
+```
+We can also query for an item to update:
+```javascript
+addressMenu.where("interface", "ether4").update({
+    address: "192.168.50.1/24",
+    comment: "WIFI network on VLAN 5"
+}).then((response) => {
+    // Updated!
+    // The response will be the updated item
 }).catch((err) => {
     // Error updating
     console.log(err);
@@ -329,6 +354,7 @@ snmpMenu.update({
     enabled: true
 }).then((response) => {
     // Updated!
+    // The response will be the updated info
 }).catch((err) => {
     // Error updating
     console.log(err);
@@ -340,7 +366,7 @@ Other aliases:
  * `edit(data: object, ids?: string | string[])`
 
 ## Unsetting properties
-Like state before, some properties can't be set to an empty values, that's a routerOS behavior. To deal with that, we need to unset the property by using the `unset()` method:
+Like stated before, some properties can't be set to an empty value, that's a routerOS behavior. To deal with that, we need to unset the property by using the `unset()` method:
 #### unset(properties: string | string[], ids?: string | string[]): Promise&lt;any[]&gt;
 ```javascript
 var filterMenu = client.menu("/ip firewall filter");
@@ -350,6 +376,22 @@ filterMenu.unset([
     "outInterface"
 ], item.id).then((response) => {
     // All properties was unset!
+    // The item(s) changed will be returned with the updated info
+}).catch((err) => {
+    // Error unsetting
+    console.log(err);
+});
+```
+You can also query unset:
+```javascript
+var filterMenu = client.menu("/ip firewall filter");
+filterMenu.where("dstPort", 8080).orWhere("chain", "output").unset([
+    "srcAddress",
+    "inInterface",
+    "outInterface"
+]).then((response) => {
+    // All properties was unset!
+    // The item(s) changed will be returned with the updated info
 }).catch((err) => {
     // Error unsetting
     console.log(err);
@@ -357,7 +399,7 @@ filterMenu.unset([
 ```
 Note: you can give either an array of properties to unset or just a string with one property. When giving an array of properties, the API will unset them randomly in parallel. If trying to unset the second property, for example, and that property doesn't exist, the API will throw an error but won't stop unsetting the other properties. Keep that in mind if you want to unset the property only if another property needs to be unset first.
 
-Note 2: unsetting properties that are already unset shouldn't throw any errors. But unsetting properties that can't be unset (just updated to empty string) will throw an error.
+Note 2: unsetting properties that are already unset shouldn't throw any errors. But unsetting properties that can't be unset (ones that needs to be updated as empty string instead of unsetting) will throw an error.
 ## Enabling and disabling entries
 Enabling and disabling only works with list menus, which is, that contains a list of entries (or items). To enable or disable an entry, you can do it in more than one way:
 #### enable(ids?: string | string[]): Promise&lt;any[]&gt;
@@ -407,7 +449,6 @@ filterMenu.enable(firstItem.id).then(() => {
 ## Moving entries
 Like enabling and disabling, moving is just for list menus. To move an item we have to keep in mind that:
  * The item moved will always be above the destination.
- * Some items have the `nextid` property, which informs the id of the item below it, that can be used if you want to move an item below the destination. Note that not all list menus have that property.
  * You can move by either the item `id` or the number that you see when using winbox.
  * To move to the bottom as the last item, just omit the destination.
  * You can move one or multiples items above a single destination.
@@ -434,6 +475,15 @@ filterMenu.move([
     console.log(err);
 });
 ```
+Note: the `move()` method doesn't work without informing the ids you want to move. If you want to query-move, you need to use the `moveAbove()` method:
+#### moveAbove(to?: string | number): Promise&lt;any[]&gt;
+```javascript
+filterMenu.where("chain", "input").moveAbove(firstFowardRule.id).then((response) => {
+    // response will be an array of all items moved
+}).catch((err) => {
+    // error moving
+});
+```
 # Removing entries
 Once again, removing only works in list menus. You can remove an entry using the `remove()` method:
 #### remove(ids?: string | string[]): Promise<any[]>
@@ -458,6 +508,16 @@ filterMenu.get().then((filterList) => {
         console.log(err);
     });
 
+}).catch((err) => {
+    // Error getting the list of firewall filter entries
+    console.log(err);
+})
+```
+You can also do it by querying:
+```javascript
+var filterMenu = client.menu("/ip firewall filter");
+filterMenu.where("chain", "output").remove().then((response) => {
+    // response is an array of all items removed
 }).catch((err) => {
     // Error getting the list of firewall filter entries
     console.log(err);
